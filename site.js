@@ -1,6 +1,6 @@
 // The website's own script: loads the game's files on demand, in order, then hands the page over to it.
 {
-  const root = document.documentElement, FILES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'world.js', 'cars.js', 'people.js', 'rooms.js', 'guns.js', 'crash.js', 'calls.js', 'rob.js', 'p2p.js', 'net.js', 'chase.js', 'game.js'];
+  const root = document.documentElement, FILES = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'world.js', 'cars.js', 'people.js', 'rooms.js', 'guns.js', 'crash.js', 'calls.js', 'rob.js', 'p2p.js', 'net.js', 'chase.js', 'look.js', 'game.js'];
   let state = 'idle', scroll = 0; const bar = document.getElementById('loadbar'), msg = document.getElementById('load'), playing = () => root.classList.contains('playing');
   for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (!playing()) e.stopImmediatePropagation(); }, true); // while you read the site, its keys are the site's
   const invited = () => /^#join-[a-z0-9]/.test(location.hash), add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.append(s); }), paint = () => new Promise(r => setTimeout(r, 30));

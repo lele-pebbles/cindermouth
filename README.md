@@ -24,6 +24,7 @@ In the repository, open Settings, then Pages. Under "Build and deployment", choo
 | `guns.js`, `crash.js` | Combat, carjacking and crash damage |
 | `calls.js`, `chase.js` | Witnesses, wardens and shared chases |
 | `rob.js` | Robberies |
+| `look.js` | Character creator |
 | `net.js`, `p2p.js` | Online play, and the direct connections behind it |
 | `game.js` | Driving, traffic, jobs, map and menus |
 

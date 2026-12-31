@@ -8,7 +8,7 @@ function size() { ren.setPixelRatio(scale); ren.setSize(innerWidth, innerHeight,
 addEventListener('resize', size); size();
 
 // ---- saved progress ----
-const KEY = 'cindermouth-save', FRESH = { cash: 150, job: 0, found: [], up: [0, 0, 0], best: 0, runs: 0, hour: 16.6, own: [], ride: null, seen: [], guns: null, gore: 1 };
+const KEY = 'cindermouth-save', FRESH = { cash: 150, job: 0, found: [], up: [0, 0, 0], best: 0, runs: 0, hour: 16.6, own: [], ride: null, seen: [], guns: null, gore: 1, look: null };
 let save = { ...FRESH }; try { save = { ...FRESH, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { } save.guns ||= freshGuns();
 function store() { save.hour = world.hour; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } }
 world.hour = save.hour;
@@ -109,7 +109,7 @@ const spark = (x, y, z) => puff(x + rnd(-1, 1), y, z + rnd(-1, 1), '#ffb35c', .5
 const ring = new T.Mesh(new T.SphereGeometry(1, 24, 14), new T.MeshBasicMaterial({ color: '#8ff5e0', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); ring.visible = false; scene.add(ring); let ringT = 0;
 
 // ---- the player ----
-const hero = person(HERO); scene.add(hero); giveGun(hero, Math.max(0, save.guns.cur)).visible = false;
+let hero = person(HERO); scene.add(hero); giveGun(hero, Math.max(0, save.guns.cur)).visible = false;
 const HOME = { x: cx(2), z: cx(3) + 14 }, CLINIC = { x: cx(5), z: cx(6) + 33 };
 const me = { x: HOME.x + 7, z: HOME.z + 10, y: 0, vy: 0, a: Math.PI, hp: 100, car: null, ph: 0, down: 0, charge: 3 }; let clock = 0, shake = 0, heat = 0, seenT = 0, bust = 0, lastHit = 0;
 const here = () => me.car || me;
@@ -361,14 +361,14 @@ function sounds() {
 
 // ---- menus ----
 const free = () => { if (document.pointerLockElement) document.exitPointerLock(); };
-function play() { mode = 'play'; for (const k of ['title', 'pause', 'map', 'shop', 'lift', 'online']) $(k).hidden = true; $('hud').hidden = false; startSound(); $('view').focus(); }
+function play() { mode = 'play'; for (const k of ['title', 'pause', 'map', 'shop', 'lift', 'online', 'look']) $(k).hidden = true; $('hud').hidden = false; startSound(); $('view').focus(); }
 function pause(m = 'pause') { closeWheel(1); mode = m; free(); $(m).hidden = false; if (m === 'pause') $('stats').textContent = `${Math.min(save.job, 6)} of 6 jobs, ${save.found.length} of 15 bottles, ${save.runs} side runs, ${save.seen.length} of ${BUILDINGS.length} buildings, ${money(save.loot || 0)} stolen`; store(); }
-initNet(); $('gonet').onclick = $('pausenet').onclick = openNet; $('nettop').onclick = openNet;
+initNet(); initLook(); $('gonet').onclick = $('pausenet').onclick = openNet; $('nettop').onclick = openNet;
 $('go').onclick = () => { play(); if (!save.job && !job) { eye.set(me.x, 5, me.z + 9); yaw = Math.PI; toast('Port of Cindermouth', 'Meet Mags at the yellow marker'); } }; $('go').textContent = save.job || save.cash !== 150 ? 'Continue' : 'Play';
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = play); $('gunb').onclick = () => { if (wheel.open) { closeWheel(1); wheel.sticky = 0; } else if (mode === 'play') { wheel.sticky = 1; openWheel(); } }; $('mapb').onclick = () => pause('map'); $('pauseb').onclick = () => pause();
 const goreText = () => { $('gore').textContent = save.gore === 0 ? 'Gore: off' : 'Gore: on'; }; goreText(); $('gore').onclick = () => { save.gore = save.gore === 0 ? 1 : 0; if (!save.gore) clearGore(); goreText(); store(); };
 $('mute').onclick = () => { if (!ac) return; const off = snd.out.gain.value > .1; snd.out.gain.value = off ? 0 : .55; $('mute').textContent = off ? 'Sound on' : 'Sound off'; };
-let sure = 0; $('wipe').onclick = () => { if (!sure) { sure = 1; $('wipe').textContent = 'Erase everything?'; setTimeout(() => { sure = 0; $('wipe').textContent = 'New game'; }, 3000); return; } if (job) failJob(); save = { ...FRESH, found: [], up: [0, 0, 0], own: [], ride: null, seen: [], robbed: {}, loot: 0, guns: freshGuns(), gore: save.gore }; clearGore(); draw(-1); for (const c of cars) c.mine = 0; world.hour = FRESH.hour; talkQ = []; goTo({ x: HOME.x + 7, z: HOME.z + 10 }, 'Port of Cindermouth', 'Meet Mags at the yellow marker'); play(); };
+let sure = 0; $('wipe').onclick = () => { if (!sure) { sure = 1; $('wipe').textContent = 'Erase everything?'; setTimeout(() => { sure = 0; $('wipe').textContent = 'New game'; }, 3000); return; } if (job) failJob(); save = { ...FRESH, found: [], up: [0, 0, 0], own: [], ride: null, seen: [], robbed: {}, loot: 0, guns: freshGuns(), gore: save.gore, look: save.look }; clearGore(); draw(-1); for (const c of cars) c.mine = 0; world.hour = FRESH.hour; talkQ = []; goTo({ x: HOME.x + 7, z: HOME.z + 10 }, 'Port of Cindermouth', 'Meet Mags at the yellow marker'); play(); };
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && mode === 'play' && !touch && document.hasFocus()) pause(); });
 
 // ---- start the world ----
@@ -388,14 +388,15 @@ function frame(now) {
 function tick(now) {
   if (!document.documentElement.classList.contains('playing')) { last = now; return; } // reading the website: the game holds still
   const raw = (now - last) / 1000; last = now; const dt = Math.min(.05, raw);
-  if (mode === 'play') { if (press.KeyP || press.Escape) pause(); else if (press.KeyM) pause('map'); else if (press.KeyO) openNet(); else if (press.KeyT) openChat(); if (press.KeyR && me.car && !press.Fire) { station = (station + 1) % 4; toast(STATIONS[station]); } } else if (mode !== 'title' && (press.Escape || press.KeyP || press.KeyM)) play();
+  if (mode === 'play') { if (press.KeyP || press.Escape) pause(); else if (press.KeyM) pause('map'); else if (press.KeyO) openNet(); else if (press.KeyT) openChat(); if (press.KeyR && me.car && !press.Fire) { station = (station + 1) % 4; toast(STATIONS[station]); } } else if (mode === 'look') { if (press.Escape) closeLook(0); } else if (mode !== 'title' && (press.Escape || press.KeyP || press.KeyM)) play();
   if (net.room && mode !== 'play' && mode !== 'title') { const held = { ...press }; for (const k in keys) keys[k] = 0; for (const k in press) delete press[k]; stick.x = stick.y = 0; const m = mode; mode = 'busy'; step(dt); if (mode === 'busy') mode = m; Object.assign(press, held); } // online, the city does not wait for your menus
   if (mode === 'play') { step(dt * (net.room ? (stepWheel(), 1) : stepWheel())); camera(dt); if (raw < .2) { slow += raw; if (++frames > 90) { const a = slow / frames; if (a > .026 && scale > .7) { scale *= .82; size(); } frames = slow = 0; } } }
   else if (mode === 'shop' && me.car) { const t = calm ? .7 : now / 2600, c = me.car, R = c.K.L * .7 + 4.2, s = innerWidth > 720 ? 2.3 : 0; cam.position.set(c.x + Math.sin(t) * R, c.y + 2.9, c.z + Math.cos(t) * R); cam.lookAt(c.x + Math.cos(t) * s, c.y + (s ? .9 : -1.1), c.z - Math.sin(t) * s); }
+  else if (mode === 'look') lookView(now);
   else if (mode === 'title') { clock += dt; for (const c of cars) { if (c.role === 'traffic') traffic(c, dt); pose(c, dt); } hero.position.set(me.x, .2, me.z); const t = calm ? 0 : Math.sin(clock * .05) * .35; cam.position.set(120 + Math.sin(t) * 60, 46, 190 - Math.abs(t) * 40); cam.lookAt(-40, 14, -90); for (const m of [goalM, jobM, runM, shopM]) m.visible = false; }
   for (let k = fx.length - 1; k >= 0; k--) { const f = fx[k]; f.life -= dt; if (f.life <= 0) { scene.remove(f.m); f.m.material.dispose(); fx.splice(k, 1); continue; } f.m.position.x += f.vx * dt; f.m.position.y += f.vy * dt; f.m.position.z += f.vz * dt; f.m.material.opacity = f.life / f.max * .6; f.m.scale.setScalar(f.s * (2 - f.life / f.max)); }
   if (ringT > 0) { ringT -= dt; ring.scale.setScalar(ring.userData.R * (1 - ringT / .5) + .1); ring.material.opacity = Math.max(0, ringT) * .7; if (ringT <= 0) ring.visible = false; }
-  stepNet(dt); cullCells(cam.position); updateSky(mode === 'title' ? aim.set(40, 0, 60) : aim.set(me.x, 0, me.z), cam.position, clock); if (mode !== 'title') hud(mode === 'play' ? dt : 0.02 * (mode === 'map')); if (me.in) amb.intensity *= .5; if (mode !== 'play') $('cross').hidden = $('scope').hidden = true; sounds(); reflect(ren); ren.render(scene, cam);
+  stepNet(dt); cullCells(cam.position); updateSky(mode === 'title' ? aim.set(40, 0, 60) : mode === 'look' ? aim.set(HOME.x + 7, 0, HOME.z + 10) : aim.set(me.x, 0, me.z), cam.position, clock); if (mode !== 'title') hud(mode === 'play' ? dt : 0.02 * (mode === 'map')); if (me.in) amb.intensity *= .5; if (mode !== 'play') $('cross').hidden = $('scope').hidden = true; sounds(); reflect(ren); ren.render(scene, cam);
 }
-$('load').hidden = true; $('go').disabled = $('gonet').disabled = false; requestAnimationFrame(frame);
+$('load').hidden = true; $('go').disabled = $('gonet').disabled = $('gochar').disabled = false; requestAnimationFrame(frame);
 setInterval(() => mode === 'play' && store(), 8000); addEventListener('pagehide', store);
