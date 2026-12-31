@@ -14,6 +14,14 @@ Then open http://localhost:8000
 
 In the repository, open Settings, then Pages. Under "Build and deployment", choose "Deploy from a branch", pick `main` and `/ (root)`, and save.
 
+## Changing the game
+
+After editing any file, run this before you push, so visitors always get matching files:
+
+```bash
+python3 stamp.py
+```
+
 ## What is in here
 
 | File | What it does |
