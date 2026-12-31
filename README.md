@@ -23,11 +23,14 @@ In the repository, open Settings, then Pages. Under "Build and deployment", choo
 | `cars.js`, `people.js`, `rooms.js` | Vehicle, character and interior models |
 | `guns.js`, `crash.js` | Combat, carjacking and crash damage |
 | `calls.js`, `chase.js` | Witnesses, wardens and shared chases |
-| `rob.js`, `net.js` | Robberies and online rooms |
+| `rob.js` | Robberies |
+| `net.js`, `p2p.js` | Online play, and the direct connections behind it |
 | `game.js` | Driving, traffic, jobs, map and menus |
 
-Online rooms only work in the version hosted on claude.ai. Everything else works anywhere.
+## Online play
+
+Players' browsers connect directly to each other with WebRTC, up to 12 in a room. The first player in a room hosts it, and another takes over if they leave. [PeerJS](https://peerjs.com)'s free public service introduces the browsers to one another; no game server is needed. Players in the same room can see each other's IP address.
 
 Contains cartoon violence and blood. A gore switch is in the pause menu.
 
-Uses [three.js](https://threejs.org) (MIT), loaded from jsDelivr.
+Uses [three.js](https://threejs.org) (MIT), loaded from jsDelivr, and PeerJS (MIT), included in `vendor/`.
