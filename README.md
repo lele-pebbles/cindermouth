@@ -22,16 +22,25 @@ After editing any file, run this before you push, so visitors always get matchin
 python3 stamp.py
 ```
 
+## Graphics levels
+
+The Graphics button in the menus steps through Auto, Low, Medium, High and Ultra. Auto starts from a guess at the graphics chip, steps down if frames run slow, and climbs back only on the title screen or in a menu. The levels are listed at the top of `gfx.js`. Everything is drawn from code: there are no model or texture files.
+
 ## What is in here
 
 | File | What it does |
 | --- | --- |
 | `index.html`, `site.css`, `site.js` | The website, and the loader that starts the game |
-| `world.js` | City layout, buildings, roads, sky and sea |
+| `gfx.js` | The picture: shared lighting, noise, shadows, glow, ambient shade, anti-aliasing and quality levels |
+| `nature.js` | Trees, palms, climbing flowers, grass and gulls |
+| `world.js` | City layout, buildings, roads and every surface pattern |
+| `sky.js` | Clock, sun, moon, clouds, rain, sea, volcano and lighthouse |
 | `cars.js`, `people.js`, `rooms.js` | Vehicle, character and interior models |
 | `guns.js`, `crash.js` | Combat, carjacking and crash damage |
 | `calls.js`, `chase.js` | Witnesses, wardens and shared chases |
 | `rob.js` | Robberies |
+| `street.js` | Shopfronts, signs, billboards, string lights, moored boats |
+| `glow.js` | Vehicle lights, soft shadows, skid marks, wakes, smoke, fire and sparks |
 | `look.js` | Character creator |
 | `net.js`, `p2p.js` | Online play, and the direct connections behind it |
 | `game.js` | Driving, traffic, jobs, map and menus |

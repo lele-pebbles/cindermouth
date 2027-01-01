@@ -11,7 +11,7 @@ function pressIn(c, d) { // d: contact x,y,z and push direction in the car's own
     for (let k = i; k < i + 9; k += 3) { nr[k] = nr[k] * .3 + X * .7; nr[k + 1] = nr[k + 1] * .3 + Y * .7; nr[k + 2] = nr[k + 2] * .3 + Z * .7; } // mostly flat facets, so creases catch the light
   }
   p.needsUpdate = n.needsUpdate = true; for (const m of c.g.children) { // lamps crack and go dark
-    if (m.material !== matGlow) continue; const q = m.geometry.attributes.position, col = m.geometry.attributes.color; for (let k = 0; k < q.count; k++) { const e = (q.getX(k) - d.x) ** 2 + (q.getZ(k) - d.z) ** 2; if (e < R2 * .6) { q.setXYZ(k, q.getX(k) + d.nx * d.depth * .8, q.getY(k), q.getZ(k) + d.nz * d.depth * .8); if (d.depth > .1) col.setXYZ(k, .03, .03, .03); } } q.needsUpdate = col.needsUpdate = true; }
+    if (m.material !== matLamp) continue; const q = m.geometry.attributes.position, col = m.geometry.attributes.color; for (let k = 0; k < q.count; k++) { const e = (q.getX(k) - d.x) ** 2 + (q.getZ(k) - d.z) ** 2; if (e < R2 * .6) { q.setXYZ(k, q.getX(k) + d.nx * d.depth * .8, q.getY(k), q.getZ(k) + d.nz * d.depth * .8); if (d.depth > .1) col.setXYZ(k, .03, .03, .03); } } q.needsUpdate = col.needsUpdate = true; }
   if (d.depth > .22 && c.g.wheels) c.g.wheels.forEach((w, k) => { if (hyp(w.position.x - d.x, w.position.z - d.z) < R * .8) { c.bend ||= [0, 0, 0, 0]; c.bend[k] = clamp(c.bend[k] + Math.sign(w.position.x) * d.depth * .55, -.3, .3); } });
   return shards;
 }
