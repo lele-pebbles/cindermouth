@@ -39,11 +39,18 @@ The Graphics button in the menus steps through Auto, Low, Medium, High and Ultra
 | `guns.js`, `crash.js` | Combat, carjacking and crash damage |
 | `calls.js`, `chase.js` | Witnesses, wardens and shared chases |
 | `rob.js` | Robberies |
+| `radio.js`, `music/` | The car radio: stations, songs, and the player's own files |
 | `street.js` | Shopfronts, signs, billboards, string lights, moored boats |
 | `glow.js` | Vehicle lights, soft shadows, skid marks, wakes, smoke, fire and sparks |
 | `look.js` | Character creator |
 | `net.js`, `p2p.js` | Online play, and the direct connections behind it |
 | `game.js` | Driving, traffic, jobs, map and menus |
+
+## Music
+
+The radio plays 25 real recordings that are free to share: public domain, CC0, or CC BY with credit. `MUSIC.md` lists each one with its licence and source, and the game's Radio panel and the website credit them too. To add a song, put an MP3 in `music/` and add a line to the station list at the top of `radio.js`, and to `MUSIC.md`. Only add songs whose licence allows it: a track you bought is not one of them.
+
+Players can also add their own files to the "My music" station. Those stay in their browser.
 
 ## Online play
 
